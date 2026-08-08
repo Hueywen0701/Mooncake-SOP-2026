@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caketella Live SOP Card</title>
+<style>
+:root{
+  --wine:#4c171f;
+  --wine2:#6f3038;
+  --cream:#f5eee6;
+  --paper:#fffdf9;
+  --ink:#261f1c;
+  --muted:#786f68;
+  --line:#d8cec2;
+  --gold:#ffc85a;
+  --red:#a83f3f;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e2da;font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+.app{max-width:1180px;margin:auto;padding:20px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+button,.upload-btn{
+  border:0;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer;
+  background:var(--wine);color:#fff;display:inline-block
+}
+button.secondary,.upload-btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}
+input[type=file]{display:none}
+.card{background:var(--paper);border-radius:24px;overflow:hidden;box-shadow:0 14px 35px rgba(50,35,25,.13)}
+.header{
+  background:linear-gradient(135deg,var(--wine),#351016);
+  color:#fff;padding:22px;display:flex;justify-content:space-between;gap:18px;align-items:center
+}
+.brand{font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+#productName{font-size:31px;font-weight:800;background:transparent;border:0;color:#fff;outline:none;width:100%;margin-top:7px}
+.sub{font-size:13px;margin-top:5px;opacity:.88}
+.alcohol-card{
+  min-width:210px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
+  border-radius:17px;padding:15px;text-align:center
+}
+.alcohol-card h3{margin:0 0 10px;font-size:16px}
+.header-stars{display:flex;justify-content:center;gap:4px}
+.header-star{
+  font-size:30px;color:rgba(255,255,255,.28);cursor:pointer;transition:.15s;user-select:none
+}
+.header-star:hover{transform:scale(1.15)}
+.header-star.on{color:var(--gold)}
+.level-text{margin-top:8px;font-size:13px;font-weight:700}
+.content{padding:18px}
+.top-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.photo-stack{display:flex;flex-direction:column;gap:10px}
+.photo-box{
+  min-height:300px;border:2px dashed #c9baa9;background:var(--cream);
+  border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center
+}
+.photo-box.small{min-height:170px}
+.photo-box img{width:100%;height:100%;object-fit:cover;display:none}
+.placeholder{text-align:center;color:var(--muted);padding:20px}
+.placeholder strong{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}
+.photo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.photo-actions>*{flex:1;text-align:center}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.metric,.section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px}
+.metric label,.field label,.section-title{
+  display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);font-weight:800;margin-bottom:6px
+}
+.metric input{width:100%;border:0;outline:0;background:transparent;font-size:20px;font-weight:800}
+.section{margin-top:15px}
+.section-title{color:var(--wine);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.field input,.field textarea,.field select{
+  width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;
+  font:inherit;background:#fffdf9
+}
+.field textarea{min-height:82px;resize:vertical}
+.layer-row{display:grid;grid-template-columns:36px 1fr 100px 42px;gap:7px;align-items:center;margin-bottom:7px}
+.layer-row input{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px}
+.layer-no{text-align:center;font-weight:800;color:var(--muted)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{
+  display:flex;align-items:center;gap:8px;background:var(--cream);padding:9px;border-radius:10px;font-size:13px
+}
+.check input{width:18px;height:18px}
+.footer{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.status{font-size:13px;color:var(--muted);margin-left:auto;align-self:center}
+@media(max-width:800px){
+  .top-grid,.two,.three,.footer{grid-template-columns:1fr}
+  .header{align-items:flex-start;flex-direction:column}
+  .alcohol-card{width:100%}
+  .checks{grid-template-columns:1fr}
+}
+@media print{
+  body{background:white}.toolbar{display:none}.app{padding:0}.card{box-shadow:none;border-radius:0}
+  @page{size:A4 portrait;margin:8mm}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="toolbar">
+    <button onclick="saveCard()">Save</button>
+    <button class="secondary" onclick="duplicateCard()">Duplicate</button>
+    <button class="secondary" onclick="newCard()">New Product</button>
+    <button class="secondary" onclick="window.print()">Print / Save PDF</button>
+    <button class="secondary" onclick="exportJSON()">Export Backup</button>
+    <label class="upload-btn secondary">Import Backup<input id="jsonImport" type="file" accept=".json"></label>
+    <span class="status" id="status">Autosaves in this browser</span>
+  </div>
+
+  <div class="card">
+    <div class="header">
+      <div style="flex:1">
+        <div class="brand">Caketella Product SOP Card</div>
+        <input id="productName" value="Product Name">
+        <div class="sub">SKU: <b id="skuPreview">CT-000</b> · Category: <b id="categoryPreview">Mousse Cake</b></div>
+      </div>
+      <div class="alcohol-card">
+        <h3>ALCOHOL LEVEL</h3>
+        <div class="header-stars" id="headerStars"></div>
+        <div class="level-text" id="levelText">Medium</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="top-grid">
+        <div class="photo-stack">
+          <div class="photo-box">
+            <img id="mainPhoto" alt="Golden sample">
+            <div id="mainPlaceholder" class="placeholder"><strong>Golden Sample Photo</strong>Upload front or 3/4 view</div>
+          </div>
+          <div class="photo-actions">
+            <label class="upload-btn">Upload / Replace Photo<input id="mainPhotoInput" type="file" accept="image/*" capture="environment"></label>
+            <button class="secondary" onclick="removePhoto('main')">Remove</button>
+          </div>
+
+          <div class="photo-box small">
+            <img id="crossPhoto" alt="Cross section">
+            <div id="crossPlaceholder" class="placeholder"><strong>Cross-Section Photo</strong>Optional layer reference</div>
+          </div>
+          <div class="photo-actions">
+            <label class="upload-btn secondary">Upload Cross-Section<input id="crossPhotoInput" type="file" accept="image/*" capture="environment"></label>
+            <button class="secondary" onclick="removePhoto('cross')">Remove</button>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><label>Weight</label><input id="weight" value="___ g ± ___ g"></div>
+          <div class="metric"><label>Size</label><input id="size" value="___ inch"></div>
+          <div class="metric"><label>Height</label><input id="height" value="___ cm"></div>
+          <div class="metric"><label>Storage</label><input id="storage" value="0–4°C"></div>
+          <div class="metric" style="grid-column:1/-1"><label>Serving Temperature</label><input id="servingTemp" value="___ °C"></div>
+          <div class="metric" style="grid-column:1/-1"><label>Shelf Life</label><input id="shelfLife" value="Best ___ days / Max ___ days"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Build / Layer Structure</div>
+        <div id="layers"></div>
+        <button class="secondary" onclick="addLayer()">+ Add Layer</button>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Quality Scan</div>
+        <div class="two">
+          <div class="field"><label>Appearance</label><input id="appearance" placeholder="Smooth, level, clean"></div>
+          <div class="field"><label>Texture</label><input id="texture" placeholder="Moist, silky, stable"></div>
+          <div class="field"><label>Taste</label><input id="taste" placeholder="Balanced sweetness"></div>
+          <div class="field"><label>Aroma</label><input id="aroma" placeholder="Chocolate + spirit"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Alcohol Specification</div>
+        <div class="three">
+          <div class="field"><label>Spirit / Brand</label><input id="spirit" placeholder="Martell VSOP"></div>
+          <div class="field"><label>Original ABV</label><input id="abv" placeholder="40%"></div>
+          <div class="field"><label>Per Product</label><input id="dose" placeholder="55 ml"></div>
+        </div>
+        <div class="two" style="margin-top:10px">
+          <div class="field"><label>Distribution</label><textarea id="distribution" placeholder="Soak: __ ml&#10;Mousse: __ ml&#10;Finish: __ ml"></textarea></div>
+          <div class="field"><label>Target Alcohol Profile</label><textarea id="profile" placeholder="Strong aroma, noticeable first bite, smooth finish"></textarea></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Critical Checks</div>
+        <div class="checks" id="criticalChecks"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Reject If</div>
+        <div class="checks" id="rejectChecks"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Corrective Action Notes</div>
+        <div class="field"><textarea id="corrective" placeholder="Problem → Cause → Immediate correction"></textarea></div>
+      </div>
+
+      <div class="footer">
+        <div class="field"><label>SKU</label><input id="sku" value="CT-000"></div>
+        <div class="field"><label>Category</label>
+          <select id="category">
+            <option>Mousse Cake</option><option>Ice Cream Cake</option><option>Tiramisu</option>
+            <option>Semifreddo</option><option>Tart</option><option>Bonbon</option><option>Alcoholic Dessert</option>
+          </select>
+        </div>
+        <div class="field"><label>Version</label><input id="version" value="V1.0"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let alcoholLevel=3;
+let mainImageData="";
+let crossImageData="";
+let layerData=[
+  {name:"Decoration",weight:"___ g"},
+  {name:"Mousse / Cream",weight:"___ g"},
+  {name:"Insert / Filling",weight:"___ g"},
+  {name:"Sponge / Base",weight:"___ g"}
+];
+
+const levelNames=["Very Light","Light","Medium","Strong","Extra Strong"];
+const fieldIds=["productName","weight","size","height","storage","servingTemp","shelfLife",
+"appearance","texture","taste","aroma","spirit","abv","dose","distribution","profile",
+"corrective","sku","category","version"];
+
+const criticalItems=[
+  "Correct component weights","Correct mixing temperature","Cake level and centred",
+  "Alcohol dosage verified","Decoration matches sample","Internal temperature accepted"
+];
+const rejectItems=[
+  "Wrong weight or size","Leaning / uneven layers","Cracked or damaged surface",
+  "Missing decoration","Wrong alcohol dosage","Texture unstable / separated"
+];
+
+function renderStars(){
+  const wrap=document.getElementById("headerStars");
+  wrap.innerHTML="";
+  for(let i=1;i<=5;i++){
+    const star=document.createElement("span");
+    star.textContent="★";
+    star.className="header-star"+(i<=alcoholLevel?" on":"");
+    star.title=`Set alcohol level to ${i}/5`;
+    star.onclick=()=>{alcoholLevel=i;renderStars();saveCard();};
+    wrap.appendChild(star);
+  }
+  levelText.textContent=levelNames[alcoholLevel-1];
+}
+
+function renderLayers(){
+  layers.innerHTML="";
+  layerData.forEach((layer,i)=>{
+    const row=document.createElement("div");
+    row.className="layer-row";
+    row.innerHTML=`
+      <div class="layer-no">${i+1}</div>
+      <input value="${escapeHtml(layer.name)}" oninput="layerData[${i}].name=this.value;saveCard()">
+      <input value="${escapeHtml(layer.weight)}" oninput="layerData[${i}].weight=this.value;saveCard()">
+      <button style="background:var(--red)" onclick="removeLayer(${i})">×</button>`;
+    layers.appendChild(row);
+  });
+}
+function addLayer(){layerData.push({name:"New Layer",weight:"___ g"});renderLayers();saveCard();}
+function removeLayer(i){layerData.splice(i,1);renderLayers();saveCard();}
+
+function createChecks(container,items,prefix){
+  container.innerHTML="";
+  items.forEach((text,i)=>{
+    const label=document.createElement("label");
+    label.className="check";
+    label.innerHTML=`<input type="checkbox" id="${prefix}${i}"><span>${text}</span>`;
+    container.appendChild(label);
+  });
+}
+
+function loadPhoto(input,type){
+  const file=input.files[0]; if(!file)return;
+  if(!file.type.startsWith("image/")){alert("Please choose an image file.");return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    if(type==="main"){
+      mainImageData=reader.result;mainPhoto.src=mainImageData;mainPhoto.style.display="block";mainPlaceholder.style.display="none";
+    }else{
+      crossImageData=reader.result;crossPhoto.src=crossImageData;crossPhoto.style.display="block";crossPlaceholder.style.display="none";
+    }
+    saveCard();
+  };
+  reader.readAsDataURL(file);
+}
+function removePhoto(type){
+  if(type==="main"){
+    mainImageData="";mainPhoto.removeAttribute("src");mainPhoto.style.display="none";mainPlaceholder.style.display="block";mainPhotoInput.value="";
+  }else{
+    crossImageData="";crossPhoto.removeAttribute("src");crossPhoto.style.display="none";crossPlaceholder.style.display="block";crossPhotoInput.value="";
+  }
+  saveCard();
+}
+
+function collect(){
+  const data={alcoholLevel,mainImageData,crossImageData,layerData,critical:[],reject:[]};
+  fieldIds.forEach(id=>data[id]=document.getElementById(id).value);
+  criticalItems.forEach((_,i)=>data.critical.push(document.getElementById("cc"+i).checked));
+  rejectItems.forEach((_,i)=>data.reject.push(document.getElementById("rj"+i).checked));
+  return data;
+}
+function apply(data){
+  fieldIds.forEach(id=>{if(data[id]!==undefined)document.getElementById(id).value=data[id]});
+  alcoholLevel=data.alcoholLevel||3;
+  mainImageData=data.mainImageData||"";
+  crossImageData=data.crossImageData||"";
+  layerData=data.layerData||layerData;
+  renderStars();renderLayers();
+
+  if(mainImageData){mainPhoto.src=mainImageData;mainPhoto.style.display="block";mainPlaceholder.style.display="none";}
+  if(crossImageData){crossPhoto.src=crossImageData;crossPhoto.style.display="block";crossPlaceholder.style.display="none";}
+  (data.critical||[]).forEach((v,i)=>{if(document.getElementById("cc"+i))document.getElementById("cc"+i).checked=v});
+  (data.reject||[]).forEach((v,i)=>{if(document.getElementById("rj"+i))document.getElementById("rj"+i).checked=v});
+  syncHeader();
+}
+function saveCard(){
+  localStorage.setItem("caketellaLiveSOP",JSON.stringify(collect()));
+  status.textContent="Saved "+new Date().toLocaleTimeString();
+}
+function duplicateCard(){
+  const data=collect();data.productName=data.productName+" Copy";data.sku=data.sku+"-COPY";apply(data);saveCard();
+}
+function newCard(){
+  if(confirm("Create a new blank product card?")){localStorage.removeItem("caketellaLiveSOP");location.reload();}
+}
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(collect(),null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(sku.value||"Caketella_SOP")+".json";a.click();
+}
+function syncHeader(){skuPreview.textContent=sku.value||"—";categoryPreview.textContent=category.value||"—";}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+
+mainPhotoInput.addEventListener("change",e=>loadPhoto(e.target,"main"));
+crossPhotoInput.addEventListener("change",e=>loadPhoto(e.target,"cross"));
+jsonImport.addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{try{apply(JSON.parse(r.result));saveCard();}catch{alert("Invalid backup file.");}};r.readAsText(f);
+});
+document.addEventListener("input",e=>{if(fieldIds.includes(e.target.id)){syncHeader();saveCard();}});
+document.addEventListener("change",e=>{if(fieldIds.includes(e.target.id)){syncHeader();saveCard();}});
+
+createChecks(criticalChecks,criticalItems,"cc");
+createChecks(rejectChecks,rejectItems,"rj");
+renderStars();renderLayers();
+const saved=localStorage.getItem("caketellaLiveSOP");
+if(saved){try{apply(JSON.parse(saved));}catch{}}
+syncHeader();
+</script>
+</body>
+</html>
