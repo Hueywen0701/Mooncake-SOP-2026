@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caketella Live SOP Card</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#eee6df;color:#241f1c}
+.app{max-width:1100px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.header{background:#4c171f;color:#fff;padding:22px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.header input{font-size:30px;font-weight:700;background:transparent;border:0;color:#fff;width:100%}
+.stars span{font-size:30px;cursor:pointer;color:#77545a}
+.stars span.on{color:#ffc857}
+.content{padding:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.box{border:1px solid #d9cec2;border-radius:14px;padding:14px;background:#fffdf9}
+label{font-size:11px;font-weight:bold;text-transform:uppercase;color:#756c65}
+input,textarea{width:100%;padding:9px;border:1px solid #d9cec2;border-radius:9px;margin-top:5px;box-sizing:border-box}
+textarea{min-height:80px}
+.photo{border:2px dashed #c9baa9;border-radius:14px;min-height:220px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f5eee6}
+.photo img{width:100%;height:100%;object-fit:cover;display:none}
+button,.upload{background:#4c171f;color:#fff;border:0;border-radius:9px;padding:10px 14px;font-weight:bold;cursor:pointer}
+.upload{display:inline-block}
+input[type=file]{display:none}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.header{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="toolbar">
+<button onclick="saveCard()">Save</button>
+<button onclick="window.print()">Print / Save PDF</button>
+<span id="status">Autosaves locally</span>
+</div>
+<div class="card">
+<div class="header">
+<div style="flex:1">
+<div style="font-size:12px;letter-spacing:.18em">CAKETELLA PRODUCT SOP CARD</div>
+<input id="productName" value="Product Name">
+</div>
+<div>
+<div style="font-weight:bold;text-align:center">ALCOHOL LEVEL</div>
+<div class="stars" id="stars"></div>
+<div id="levelText" style="text-align:center;margin-top:5px">Medium</div>
+</div>
+</div>
+<div class="content">
+<div class="grid">
+<div>
+<div class="photo"><img id="mainPhoto"><div id="photoPlaceholder">Golden Sample Photo</div></div>
+<div class="actions">
+<label class="upload">Upload / Replace Photo<input id="photoInput" type="file" accept="image/*"></label>
+<button onclick="removePhoto()">Remove</button>
+</div>
+</div>
+<div class="box">
+<label>Weight</label><input id="weight" value="___ g ± ___ g">
+<label>Size</label><input id="size" value="___ inch">
+<label>Height</label><input id="height" value="___ cm">
+<label>Storage</label><input id="storage" value="0–4°C">
+<label>Shelf Life</label><input id="shelfLife" value="Best ___ days / Max ___ days">
+</div>
+</div>
+<div class="box" style="margin-top:16px">
+<label>Appearance</label><input id="appearance" placeholder="Smooth, level, clean">
+<label>Texture</label><input id="texture" placeholder="Moist, silky, stable">
+<label>Taste</label><input id="taste" placeholder="Balanced sweetness">
+<label>Aroma</label><input id="aroma" placeholder="Chocolate + spirit">
+</div>
+<div class="box" style="margin-top:16px">
+<label>Spirit / Brand</label><input id="spirit" placeholder="Martell VSOP">
+<label>Original ABV</label><input id="abv" placeholder="40%">
+<label>Alcohol Per Product</label><input id="dose" placeholder="55 ml">
+<label>Alcohol Distribution</label><textarea id="distribution" placeholder="Soak: __ ml&#10;Mousse: __ ml&#10;Finish: __ ml"></textarea>
+</div>
+<div class="box" style="margin-top:16px">
+<label>Layer Structure</label>
+<textarea id="layers" placeholder="Decoration&#10;Mousse&#10;Insert&#10;Sponge&#10;Base"></textarea>
+</div>
+<div class="box" style="margin-top:16px">
+<label>Critical Checks</label>
+<textarea id="critical" placeholder="Correct weight&#10;Correct alcohol dosage&#10;Cake level&#10;Correct temperature"></textarea>
+<label>Reject If</label>
+<textarea id="reject" placeholder="Wrong weight&#10;Leaning&#10;Cracked&#10;Wrong alcohol dosage"></textarea>
+</div>
+</div>
+</div>
+</div>
+<script>
+let alcoholLevel=3, imageData="";
+const levels=["Very Light","Light","Medium","Strong","Extra Strong"];
+const fields=["productName","weight","size","height","storage","shelfLife","appearance","texture","taste","aroma","spirit","abv","dose","distribution","layers","critical","reject"];
+function renderStars(){
+  stars.innerHTML="";
+  for(let i=1;i<=5;i++){
+    const s=document.createElement("span");
+    s.textContent="★";
+    if(i<=alcoholLevel)s.classList.add("on");
+    s.onclick=()=>{alcoholLevel=i;renderStars();saveCard();};
+    stars.appendChild(s);
+  }
+  levelText.textContent=levels[alcoholLevel-1];
+}
+function saveCard(){
+  const data={alcoholLevel,imageData};
+  fields.forEach(id=>data[id]=document.getElementById(id).value);
+  localStorage.setItem("caketellaSOP",JSON.stringify(data));
+  status.textContent="Saved "+new Date().toLocaleTimeString();
+}
+function loadCard(){
+  const raw=localStorage.getItem("caketellaSOP");
+  if(!raw)return;
+  const data=JSON.parse(raw);
+  fields.forEach(id=>{if(data[id]!=null)document.getElementById(id).value=data[id]});
+  alcoholLevel=data.alcoholLevel||3;
+  imageData=data.imageData||"";
+  if(imageData){mainPhoto.src=imageData;mainPhoto.style.display="block";photoPlaceholder.style.display="none";}
+}
+photoInput.addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{imageData=r.result;mainPhoto.src=imageData;mainPhoto.style.display="block";photoPlaceholder.style.display="none";saveCard();};
+  r.readAsDataURL(f);
+});
+function removePhoto(){imageData="";mainPhoto.removeAttribute("src");mainPhoto.style.display="none";photoPlaceholder.style.display="block";saveCard();}
+document.addEventListener("input",e=>{if(fields.includes(e.target.id))saveCard();});
+loadCard(); renderStars();
+</script>
+</body>
+</html>
